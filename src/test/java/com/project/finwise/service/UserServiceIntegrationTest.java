@@ -2,6 +2,7 @@ package com.project.finwise.service;
 
 import com.project.finwise.dto.UserCreateDTO;
 import com.project.finwise.exception.ConflictDataException;
+import com.project.finwise.exception.DataMissingException;
 import com.project.finwise.exception.InvalidSearchParameterException;
 import com.project.finwise.exception.ResourceNotFoundException;
 import com.project.finwise.model.UserModel;
@@ -85,28 +86,65 @@ class UserServiceIntegrationTest {
     @Test
     @DisplayName("Throw a InvalidSearchParameterException with the Http Status 400")
     void getUserInvalidSearchParameterException() {
-        Integer id = null;
 
         InvalidSearchParameterException exception = assertThrowsExactly(
                 InvalidSearchParameterException.class,
-                () -> userService.getUser(id)
+                () -> userService.getUser(null)
         );
 
         assertEquals("At least one search parameter must be provide", exception.getMessage());
     }
 
-//    @Test
-//    @DisplayName("Should return a user updated")
-//    void updateUser() {
-//        int id = user.getId();
-//        String nameToUpdate = "Joaquim Testado";
-//
-//        UserModel user = userService.getUser(id).get();
-//
-//        assertFalse(nameToUpdate.equals(user.getName()));
-//
-//        user.setName(nameToUpdate);
-//
-//        UserModel result = userService.updateUser();
-//    }
+    @Test
+    @DisplayName("Should return a user updated")
+    void updateUser() {
+        int id = user.getId();
+        String nameToUpdate = "Joaquim Testado";
+        UserModel user = userService.getUser(id).get();
+
+        assertNotEquals(nameToUpdate, user.getName());
+
+        user.setName(nameToUpdate);
+        UserModel result = userService.updateUser(id, user);
+
+        assertNotNull(result);
+        assertEquals(nameToUpdate, result.getName());
+    }
+
+    @Test
+    @DisplayName("Should throw a DataMissingException when the new data to update is null with Http Status 422")
+    void updateUserDataMissingException() {
+
+        DataMissingException exception = assertThrowsExactly(
+                DataMissingException.class,
+                () -> userService.updateUser(user.getId(), null)
+        );
+
+        assertEquals("Disabled to update the user with null data", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw a ResourceNotFoundException when no existing user with the id provided")
+    void updateUserResourceNotFoundException(){
+        int id = 99;
+
+        ResourceNotFoundException exception = assertThrowsExactly(
+                ResourceNotFoundException.class,
+                () -> userService.updateUser(id, null)
+        );
+
+        assertEquals("Not found user with id: " + id, exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw a InvalidSearchParameter when the id provided is null")
+    void updateUserInvalidSearchParameter() {
+
+        InvalidSearchParameterException exception = assertThrowsExactly(
+                InvalidSearchParameterException.class,
+                () -> userService.updateUser(null, null)
+        );
+
+        assertEquals("At least one search parameter must be provide", exception.getMessage());
+    }
 }

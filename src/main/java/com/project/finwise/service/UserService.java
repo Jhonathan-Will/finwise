@@ -2,6 +2,7 @@ package com.project.finwise.service;
 
 import java.util.Optional;
 
+import com.project.finwise.exception.DataMissingException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +21,6 @@ import com.project.finwise.exception.ResourceNotFoundException;
  * @author Jhonathan
  * @since 1.0
  */
-
 @Service
 public class UserService {
 
@@ -60,10 +60,9 @@ public class UserService {
     }
 
     /**
-     * This method return a list of Users based on the provided search parameters. 
-     * It can only search by one parameter at a time.
+     * This method return a Optional of UserModel based on the provided id.
      * @param id Integer representing the user ID to search for
-     * @return List<UserModel> representing the list of users found
+     * @return Optional<UserModel> representing the possible user found
      * @throws ResourceNotFoundException if no user is found with the provided search parameter
      * @throws InvalidSearchParameterException if no search parameter is provided
      * @author Jhonathan
@@ -82,6 +81,29 @@ public class UserService {
         throw new InvalidSearchParameterException("At least one search parameter must be provide");
     }
 
-//    public UserModel updateUser() {
-//    }
+    /**
+     * This method return a UserModel contained the updated data provided
+     * @param id Integer the direct the JPA to the original user for update
+     * @param newData UserModel with the all data for update the user
+     * @return object of the UserModel class contain the user with the new data
+     * @throws ResourceNotFoundException if no user is found with the provided search parameter
+     * @throws InvalidSearchParameterException if no search parameter is provided
+     * @throws DataMissingException if the newData parameter is null
+     * @author Jhonathan
+     * @since 1.0
+     */
+    public UserModel updateUser(Integer id, UserModel newData) {
+
+        if(this.getUser(id).isPresent()){
+           if(newData != null){
+               newData.setId(id);
+               return userRepository.save(newData);
+           }
+
+           throw new DataMissingException("Disabled to update the user with null data");
+       }
+
+       throw new ResourceNotFoundException("Not found user with id: " + id);
+    }
+
 }

@@ -76,6 +76,25 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handle with the exception of objects that have some data missing, returning a ResponseEntity with a ErrorResponse object
+     * @param ex Example of the exception that was thrown
+     * @param request The path of the request that cause the exception
+     * @return ResponseEntity with an ErrorResponse object and the HTTP status code UNPROCESSABLE_CONTENT
+     */
+    @ExceptionHandler(DataMissingException.class)
+    public ResponseEntity<ErrorResponse> handleDataMissingException(DataMissingException ex, WebRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.UNPROCESSABLE_CONTENT.value(),
+                HttpStatus.UNPROCESSABLE_CONTENT.getReasonPhrase(),
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    /**
      * Handles with the exception in general, returning a ResponseEntity with an ErrorResponse object
      * @param ex Example of the exception that was thrown
      * @param request The path of the request that cause the exception

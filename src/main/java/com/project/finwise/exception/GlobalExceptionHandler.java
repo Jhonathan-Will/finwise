@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
      * @param request The path of the request that cause the exception
      * @return ResponseEntity with an ErrorResponse object and the HTTP status code UNPROCESSABLE_CONTENT
      */
-    @ExceptionHandler(DataMissingException.class)
+    @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleDataMissingException(DataMissingException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
                 LocalDateTime.now(),
@@ -92,6 +92,25 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(errorResponse, HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    /**
+     * Handle with the conflicts in the authentication, returning a ResponseEntity with a ErrorResponse object
+     * @param ex Example of the exception that was thrown
+     * @param request The path of the request that cause the exception
+     * @return ResponseEntity with an ErrorResponse object and the HTTP status code UNAUTHORIZED
+     */
+    @ExceptionHandler(DataMissingException.class)
+    public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex, WebRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
     }
 
     /**

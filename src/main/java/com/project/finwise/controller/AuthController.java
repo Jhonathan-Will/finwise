@@ -7,6 +7,7 @@ import com.project.finwise.model.UserModel;
 import com.project.finwise.repository.UserRepository;
 import com.project.finwise.security.TokenService;
 import com.project.finwise.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,7 +27,7 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> login(@RequestBody LoginRequestDTO body){
+    public ResponseEntity<AuthResponseDTO> login(@RequestBody @Valid LoginRequestDTO body){
         UserModel user = this.userRepository.findByEmail(body.email()).orElseThrow(() -> new RuntimeException("Not founded user with this credentials"));
 
         if(passwordEncoder.matches(user.getPassword(), body.password())) {
@@ -39,7 +40,7 @@ public class AuthController {
     }
 
     @PostMapping("/singin")
-    public ResponseEntity<AuthResponseDTO> singin(@RequestBody UserCreateDTO body) throws Exception{
+    public ResponseEntity<AuthResponseDTO> singin(@RequestBody @Valid UserCreateDTO body) throws Exception{
         UserModel user = this.userService.createUser(body);
 
         return ResponseEntity.ok(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));

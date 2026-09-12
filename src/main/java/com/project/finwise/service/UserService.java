@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import com.project.finwise.exception.DataMissingException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.project.finwise.model.UserModel;
@@ -25,11 +26,9 @@ import com.project.finwise.exception.ResourceNotFoundException;
 public class UserService {
 
     @Autowired
-    private final UserRepository userRepository;
-
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+    private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     /**
      * This method creates a new user base on the UserCreateDTO object that provides a name,
@@ -50,7 +49,7 @@ public class UserService {
 
             user.setName(data.name());
             user.setEmail(data.email());
-            user.setPassword(data.password());
+            user.setPassword(passwordEncoder.encode(data.password()));
 
         try {
             return userRepository.save(user);

@@ -8,7 +8,6 @@ import com.project.finwise.repository.UserRepository;
 import com.project.finwise.security.TokenService;
 import com.project.finwise.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;

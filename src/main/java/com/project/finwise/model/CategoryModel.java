@@ -7,6 +7,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,4 +31,14 @@ public class CategoryModel {
     @Enumerated(EnumType.STRING)
     @Column(name = "type")
     private CategoryType type;
+
+    @ManyToOne
+    @JoinColumn(name = "id_user", nullable = false)
+    private UserModel user;
+
+    public CategoryModel(String name, CategoryType type, Usermodel user){
+        this.name = name;
+        this.type = type;
+        this.user = user;
+    }
 }

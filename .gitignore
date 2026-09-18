@@ -3,6 +3,9 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+### Project folder and files ###
+/src/main/resources/certificate/public.pem
+/src/main/resources/certificate/private.pem
 
 ### STS ###
 .apt_generated
@@ -31,3 +34,4 @@ build/
 
 ### VS Code ###
 .vscode/
+

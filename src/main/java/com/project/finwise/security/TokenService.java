@@ -9,20 +9,24 @@ import com.project.finwise.model.UserModel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-
 /**
  * Service responsible for the tokens in the program, creating, validating and refreshing tokens for all requests
  */
 @Service
 public class TokenService {
 
-    @Value("${api.security.token.secret}")
-    private String secret;
+    @Value("${api.security.token.private-key}")
+    private RSAPrivateKey privateKey;
 
-    @Value("${api.security.token.expiredAt}")
-    private String expiredAt;
+    @Value("${api.security.token.public-key}")
+    private RSAPublicKey publicKey;
+
+    @Value("${api.security.token.access.expiredAt}")
+    private String accessExpiredAt;
 
     /**
      * Method that generate a normal token for the user
@@ -34,11 +38,11 @@ public class TokenService {
      */
     public String generateToken(UserModel user){
         try {
-            Algorithm algorithm = Algorithm.HMAC256(secret);
+            Algorithm algorithm = Algorithm.RSA256(publicKey, privateKey);
             String token = JWT.create()
                             .withIssuer("login-auth-api")
                     .withSubject(user.getEmail())
-                    .withExpiresAt(LocalDateTime.now().plusSeconds(Long.parseLong(expiredAt)).toInstant(ZoneOffset.of("-3")))
+                    .withExpiresAt(LocalDateTime.now().plusSeconds(Long.parseLong(accessExpiredAt)).toInstant(ZoneOffset.of("-3")))
                     .sign(algorithm);
             return token;
         }catch(JWTCreationException ex){
@@ -55,8 +59,7 @@ public class TokenService {
      */
     public String validateToken(String token){
         try {
-            Algorithm algorithm = Algorithm.HMAC256(secret);
-
+            Algorithm algorithm = Algorithm.RSA256(publicKey, null);
             return JWT.require(algorithm)
                     .withIssuer("login-auth-api")
                     .build()
@@ -65,5 +68,9 @@ public class TokenService {
         } catch (JWTVerificationException ex) {
             return null;
         }
+    }
+
+    public String payload(String token) {
+        return JWT.decode(token).getSubject();
     }
 }

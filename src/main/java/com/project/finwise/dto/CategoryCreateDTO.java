@@ -4,7 +4,7 @@ import com.project.finwise.model.CategoryType;
 
 public record CategoryCreateDTO(
 
-    int id_user,
+    Integer id_user,
 
     String name,
 

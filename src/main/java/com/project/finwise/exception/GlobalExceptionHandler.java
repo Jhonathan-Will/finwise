@@ -120,6 +120,26 @@ public class GlobalExceptionHandler {
      * @return ResponseEntity with an ErrorResponse object and the HTTP status code iNTERNAL_SERVER_ERROR
      */
     @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleInternalException(
+            Exception ex, WebRequest request) {
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Handles with the exception in general, returning a ResponseEntity with an ErrorResponse object
+     * @param ex Example of the exception that was thrown
+     * @param request The path of the request that cause the exception
+     * @return ResponseEntity with an ErrorResponse object and the HTTP status code iNTERNAL_SERVER_ERROR
+     */
+    @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex, WebRequest request) {
 

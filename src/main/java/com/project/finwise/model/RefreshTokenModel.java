@@ -1,5 +1,6 @@
 package com.project.finwise.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,6 +23,7 @@ public class RefreshTokenModel {
 
     @OneToOne
     @JoinColumn(name = "id_user", referencedColumnName = "id", nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserModel user;
 
     @Column(name = "token", nullable = false)

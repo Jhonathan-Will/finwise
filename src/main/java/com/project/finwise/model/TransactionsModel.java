@@ -3,6 +3,7 @@ package com.project.finwise.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -45,6 +46,7 @@ public class TransactionsModel {
 
     @ManyToOne
     @JoinColumn(name = "id_user", referencedColumnName = "id")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserModel user;
 
     @ManyToOne

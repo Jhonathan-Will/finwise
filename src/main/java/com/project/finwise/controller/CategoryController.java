@@ -1,15 +1,15 @@
 package com.project.finwise.controller;
 
+import com.project.finwise.dto.CategoryUpdateDTO;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 import com.project.finwise.dto.CategoryCreateDTO;
 import com.project.finwise.model.CategoryModel;
 import com.project.finwise.service.CategoryService;
 import com.project.finwise.service.UserService;
+import java.util.List;
 
 @RestController
 @RequestMapping("/category")
@@ -21,12 +21,22 @@ public class CategoryController {
     private UserService userService;
 
     @PostMapping("/create")
-    public ResponseEntity<CategoryModel> create(CategoryCreateDTO request){
-        return ResponseEntity.ok(this.categoryService.create(request, this.userService.getUser(request.id())));
+    public ResponseEntity<CategoryModel> create(@RequestBody CategoryCreateDTO request){
+        return ResponseEntity.ok(this.categoryService.create(request, this.userService.getUser(request.id_user()).get()));
     }
 
     @GetMapping("")
-    public ResponseEntity<CategoryModel[]> getAll(int id_user){
+    public ResponseEntity<List<CategoryModel>> getAll(@RequestBody Integer id_user){
         return ResponseEntity.ok(this.categoryService.getAllByUser(id_user));
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<CategoryModel> update(@RequestBody @Valid CategoryUpdateDTO request){
+        return ResponseEntity.ok(this.categoryService.update(request));
+    }
+
+    @DeleteMapping("/delete")
+    public ResponseEntity<String> delete(@RequestBody Integer id){
+        return ResponseEntity.ok(this.categoryService.delete(id) ? "Success to delete the category" : " Error to delete this category");
     }
 }

@@ -1,5 +1,6 @@
 package com.project.finwise.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,9 +35,10 @@ public class CategoryModel {
 
     @ManyToOne
     @JoinColumn(name = "id_user", nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private UserModel user;
 
-    public CategoryModel(String name, CategoryType type, Usermodel user){
+    public CategoryModel(String name, CategoryType type, UserModel user){
         this.name = name;
         this.type = type;
         this.user = user;

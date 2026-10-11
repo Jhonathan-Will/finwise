@@ -13,5 +13,5 @@ public interface CategoryRepository extends JpaRepository<CategoryModel, Integer
 
     Optional<CategoryModel> findByName(String name);
 
-    List<CategoryModel> findAllByIdUser(Integer id_user);
+    List<CategoryModel> findAllByUser_Id(Integer id_user);
 }

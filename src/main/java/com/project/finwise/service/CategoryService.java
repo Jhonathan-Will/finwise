@@ -42,7 +42,18 @@ public class CategoryService {
     public List<CategoryModel> getAllByUser(Integer id){
         if(id != null){
             try {
-                List<CategoryModel> categorys = this.categoryRepository.findAllByIdUser(id);
+                return this.categoryRepository.findAllByUser_Id(id);
+            }  catch (Exception e ){
+                throw new InternalException("Erro ao buscar categoria; " + e.getClass().getSimpleName() + " - " + e.getMessage());
+            }
+        }
+        throw new InvalidSearchParameterException("At least one search parameter must be provide");
+    }
+
+    public CategoryModel getCategory(Integer id){
+        if(id != null){
+            try {
+                return this.categoryRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Not possible to find a category with the provided id"));
             }  catch (Exception e ){
                 throw new InternalException("Erro ao buscar categoria; " + e.getClass().getSimpleName() + " - " + e.getMessage());
             }

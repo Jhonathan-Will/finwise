@@ -56,5 +56,14 @@ public class TransactionsModel {
     @ManyToOne
     @JoinColumn(name = "id_pm", referencedColumnName = "id")
     private PaymentMethodModel paymentMethod;
-    
+
+    public TransactionsModel(String description, BigDecimal amount, TransactionsType type, LocalDate transactionDate, UserModel user, CategoryModel category, PaymentMethodModel paymentMethod) {
+        this.description = description;
+        this.amount = amount;
+        this.type = type;
+        this.transactionDate = transactionDate;
+        this.user = user;
+        this.category = category;
+        this.paymentMethod = paymentMethod;
+    }
 }

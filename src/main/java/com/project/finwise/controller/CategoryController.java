@@ -30,6 +30,11 @@ public class CategoryController {
         return ResponseEntity.ok(this.categoryService.getAllByUser(id_user));
     }
 
+    @GetMapping("/")
+    public ResponseEntity<CategoryModel> getById(@RequestParam(name = "id") Integer id) {
+        return ResponseEntity.ok(this.categoryService.getCategory(id));
+    }
+
     @PutMapping("/update")
     public ResponseEntity<CategoryModel> update(@RequestBody @Valid CategoryUpdateDTO request){
         return ResponseEntity.ok(this.categoryService.update(request));

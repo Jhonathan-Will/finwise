@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handle with the exception of objects that have some data missing, returning a ResponseEntity with a ErrorResponse object
+     * Handle except objects that have some data missing, returning a ResponseEntity with a ErrorResponse object
      * @param ex Example of the exception that was thrown
      * @param request The path of the request that cause the exception
      * @return ResponseEntity with an ErrorResponse object and the HTTP status code UNPROCESSABLE_CONTENT
@@ -119,7 +119,7 @@ public class GlobalExceptionHandler {
      * @param request The path of the request that cause the exception
      * @return ResponseEntity with an ErrorResponse object and the HTTP status code iNTERNAL_SERVER_ERROR
      */
-    @ExceptionHandler(Exception.class)
+    @ExceptionHandler(InternalException.class)
     public ResponseEntity<ErrorResponse> handleInternalException(
             Exception ex, WebRequest request) {
         ErrorResponse error = new ErrorResponse(

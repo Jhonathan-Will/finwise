@@ -10,11 +10,12 @@ import com.project.finwise.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/auth")
@@ -31,12 +32,17 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> login(@RequestBody @Valid LoginRequestDTO body){
         UserModel user = this.userRepository.findByEmail(body.email()).orElseThrow(() -> new ResourceNotFoundException("Not founded user with this credentials"));
 
-        if(passwordEncoder.matches(body.password(), user.getPassword())) {
-            String refresh = this.refreshTokenService.updateToken(user);
+        if(passwordEncoder.matches(body.password(), user.getPassword())){
 
             String token = this.tokenService.generateToken(user);
 
-            return ResponseEntity.ok(new AuthResponseDTO(user.getName(), token, refresh));
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, ResponseCookie.from("refresh", this.refreshTokenService.updateToken(user))
+                            .httpOnly(true)
+                            .sameSite("Lax")
+                            .path("/")
+                            .maxAge(Duration.ofDays(7)).build().toString())
+                    .body(new AuthResponseDTO(user.getName(), token));
         }
 
         return ResponseEntity.badRequest().build();
@@ -45,26 +51,47 @@ public class AuthController {
     @PostMapping("/signing")
     public ResponseEntity<AuthResponseDTO> signing(@RequestBody @Valid UserCreateDTO body) throws Exception{
         UserModel user = this.userService.createUser(body);
-        String refresh = this.refreshTokenService.createToken(user);
-        return ResponseEntity.ok(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user), refresh));
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, ResponseCookie.from("refresh", this.refreshTokenService.createToken(user))
+                .httpOnly(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofDays(7)).build().toString())
+        .body(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponseDTO> refresh(@RequestBody RefreshRequestDTO request) {
-        String login = this.tokenService.payload(request.access());
-        UserModel user = this.userRepository.findByEmail(login).orElseThrow(() -> new ResourceNotFoundException("Not founded user with this credentials"));
-        if(!this.refreshTokenService.validateToken(request.refresh())){
-            String refresh = this.refreshTokenService.updateToken(user);
-            return ResponseEntity.ok(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user), refresh));
+    public ResponseEntity<AuthResponseDTO> refresh(@CookieValue(name= "refresh", defaultValue="Cookie not found") String refresh) {
+        UserModel user = this.refreshTokenService.getOwner(refresh).orElseThrow(() -> new ResourceNotFoundException("Not founded user with this credentials"));
+        if(!this.refreshTokenService.validateToken(refresh)){
+            return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, ResponseCookie.from("refresh", this.refreshTokenService.updateToken(user))
+                    .httpOnly(true)
+                    .sameSite("Lax")
+                    .path("/")
+                    .maxAge(Duration.ofDays(7)).build().toString())
+            .body(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));
         }
 
-        return ResponseEntity.ok(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user), request.refresh()));
+        return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE, ResponseCookie.from("refresh", refresh)
+                .httpOnly(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofDays(7)).build().toString())
+        .body(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));
     }
 
     @PostMapping("/logout")
     public ResponseEntity<AuthResponseDTO> logout(@RequestBody LogoutDTO request){
         if(this.refreshTokenService.validateToken(request.access())) this.refreshTokenService.revokeToken(request.access());
 
-        return ResponseEntity.ok(new AuthResponseDTO(null, null, null));
+        return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE, ResponseCookie.from("refresh", "")
+                .httpOnly(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ZERO).build().toString())
+        .body(new AuthResponseDTO(null, null));
     }
 }

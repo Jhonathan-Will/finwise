@@ -6,6 +6,7 @@ target/
 ### Project folder and files ###
 /src/main/resources/certificate/public.pem
 /src/main/resources/certificate/private.pem
+*.env
 
 ### STS ###
 .apt_generated

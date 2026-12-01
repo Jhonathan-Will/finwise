@@ -26,7 +26,7 @@ public class CategoryController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<CategoryModel>> getAll(@RequestBody Integer id_user){
+    public ResponseEntity<List<CategoryModel>> getAll(@RequestParam(name = "id_user") Integer id_user){
         return ResponseEntity.ok(this.categoryService.getAllByUser(id_user));
     }
 

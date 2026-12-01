@@ -42,7 +42,7 @@ public class AuthController {
                             .sameSite("Lax")
                             .path("/")
                             .maxAge(Duration.ofDays(7)).build().toString())
-                    .body(new AuthResponseDTO(user.getName(), token));
+                    .body(new AuthResponseDTO(user.getId(), user.getName(), token));
         }
 
         return ResponseEntity.badRequest().build();
@@ -57,7 +57,7 @@ public class AuthController {
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ofDays(7)).build().toString())
-        .body(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));
+        .body(new AuthResponseDTO(user.getId(), user.getName(), this.tokenService.generateToken(user)));
     }
 
     @PostMapping("/refresh")
@@ -70,7 +70,7 @@ public class AuthController {
                     .sameSite("Lax")
                     .path("/")
                     .maxAge(Duration.ofDays(7)).build().toString())
-            .body(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));
+            .body(new AuthResponseDTO(user.getId(), user.getName(), this.tokenService.generateToken(user)));
         }
 
         return ResponseEntity.ok()
@@ -79,7 +79,7 @@ public class AuthController {
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ofDays(7)).build().toString())
-        .body(new AuthResponseDTO(user.getName(), this.tokenService.generateToken(user)));
+        .body(new AuthResponseDTO(user.getId(), user.getName(), this.tokenService.generateToken(user)));
     }
 
     @PostMapping("/logout")
@@ -92,6 +92,6 @@ public class AuthController {
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ZERO).build().toString())
-        .body(new AuthResponseDTO(null, null));
+        .body(new AuthResponseDTO(null, null, null));
     }
 }

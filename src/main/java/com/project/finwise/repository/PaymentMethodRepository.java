@@ -6,6 +6,5 @@ import com.project.finwise.model.PaymentMethodModel;
 
 public interface PaymentMethodRepository extends JpaRepository<PaymentMethodModel, Integer> {
 
-    boolean existsByPayment(String payment);
-    
+    boolean existsByPaymentIgnoreCase(String payment);
 }

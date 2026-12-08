@@ -33,7 +33,7 @@ public class TransactionsController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<TransactionsModel>> getAllByUser(@RequestBody Integer id_user){
+    public ResponseEntity<List<TransactionsModel>> getAllByUser(@RequestParam(name = "id_user") Integer id_user){
         return ResponseEntity.ok(this.transactionService.getAllByUser(id_user));
     }
 

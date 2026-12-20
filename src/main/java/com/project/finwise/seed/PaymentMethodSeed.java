@@ -17,7 +17,7 @@ public class PaymentMethodSeed {
     ApplicationRunner seedPaymentMethods(PaymentMethodRepository paymentMethodRepository) {
         return args -> {
             List<String> defaultMethods = List.of(
-                    "Débito",
+                    "Dinheiro",
                     "Cartão de Crédito",
                     "Cartão de Débito",
                     "Pix",
